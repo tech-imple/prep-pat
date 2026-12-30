@@ -17,7 +17,7 @@ b,strong{font-weight:700}small{font-size:13px}
 button,select{font:inherit;color:inherit}[hidden]{display:none!important}
 .mut{color:var(--soft)}.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
 .lead{margin:8px 0 24px;color:var(--soft);font-size:16px;letter-spacing:-.01em;max-width:62ch}
-:focus-visible{outline:3px solid var(--black);outline-offset:2px}html:not(.kb) :focus-visible{outline:none}
+:focus-visible{outline:3px solid var(--black);outline-offset:2px}html:not(.kb) :focus-visible{outline:none}.tg:focus-visible{outline-offset:-5px}
 /* Buttons */
 .b{min-height:48px;padding:8px 24px;border:1px solid var(--black);background:#fff;color:var(--black);font-size:15px;font-weight:700;letter-spacing:-.01em;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
 .b:hover{background:var(--icon-box)}.b.p{background:var(--yellow)}.b.p:hover{background:var(--header)}.b:disabled{opacity:.45;cursor:not-allowed}
@@ -291,7 +291,7 @@ reset(){stop();S=fresh();setA();U={view:'home',open:null,test:null,win:null};dra
 function setType(v){S.type=v;setA()}
 function fill(k){S.done={};S.score={};S.vid={v1:0,v2:0};A.slice(0,k).forEach(a=>{S.done[a.id]=1;if(a.q)S.score[a.id]=4;else S.vid[a.id]=90});}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b)D[b.dataset.a](b.dataset.v,e)});
-addEventListener('keydown',()=>document.documentElement.classList.add('kb'),true);addEventListener('pointerdown',()=>document.documentElement.classList.remove('kb'),true);
+addEventListener('keydown',e=>{if(/^(Tab|Arrow|Enter$| $)/.test(e.key)&&!e.metaKey&&!e.altKey&&!e.ctrlKey)document.documentElement.classList.add('kb')},true);addEventListener('pointerdown',()=>document.documentElement.classList.remove('kb'),true);
 document.addEventListener('change',e=>{const t=e.target;
 if(/^op\d$/.test(t.name)){U.test.ans[+t.name[2]]=+t.value;const k=U.test.ans.filter(x=>x!=null).length;$('#nq').disabled=k<5;$('#an').textContent=k+' of 5 answered'}
 if(t.id==='jmp'){fill(+t.value);U.open=next()?.id||null;go('prep')}});
