@@ -36,10 +36,9 @@ button,select{font:inherit;color:inherit}
 @media(max-width:820px){#app{grid-template-columns:minmax(0,1fr)}#sb{padding:0;overflow-x:auto}#sb p{display:none}#sb ol{display:flex}#sb li{flex:none}#sb li>*{padding:8px 16px}#pb{grid-template-columns:minmax(0,1fr);padding:8px 12px 6px}#pb strong{font-size:20px}#pb small{display:inline;margin-left:8px}#tl{display:none}#mn{width:100%}#hd,#tc{padding-inline:12px}}
 </style>
 <div id="tc"><nav id="mn" aria-label="Site menu"><button id="pm" data-a="proto">Prototype</button><button id="fm" data-a="flow">Flow chart</button></nav><b id="tl">Test controls</b>
-<label for="stg">Stage <select id="stg"><option value="5">PAT preparation dashboard</option><option value="6">GMeet interview</option><option value="7">Provisional offer</option></select></label>
 <label for="jmp">Prep <select id="jmp"><option value="0">0%</option><option value="1">20%</option><option value="2">40%</option><option value="3">60%</option><option value="4">80%</option><option value="5">100%</option></select></label>
 <button id="rs" data-a="reset">Restart</button></div>
-<header id="hd"><button data-a="dash" aria-label="Polaris, go to dashboard">Polaris</button><span id="hs">Student dashboard</span></header>
+<header id="hd"><button data-a="dash" aria-label="Polaris, choose a test">Polaris</button><span id="hs">Prepare for PAT</span></header>
 <div id="pb"></div>
 <div id="app"><nav id="sb" aria-label="Admission steps"></nav><aside id="us" aria-label="Why Polaris" hidden></aside><main id="m"></main></div>
 <style>
@@ -68,6 +67,8 @@ dialog.w{padding:0;border:0;width:min(520px,calc(100vw - 24px));max-height:calc(
 .ch{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;background:#fff;border:1px solid var(--line);padding:12px 16px;margin:6px 0 22px}.ch label{font-weight:700}.ch select{min-height:46px;border:1.5px solid var(--k);background:#fff;padding:8px 12px;font-size:16px;font-weight:600;border-radius:0;cursor:pointer}.ch span{flex:1 1 220px;font-size:15px}
 .sw{display:inline-flex;border:1.5px solid var(--k);margin-top:14px}.sw button{min-height:44px;border:0;background:#fff;padding:8px 16px;font-weight:600;cursor:pointer}.sw [aria-pressed=true]{background:var(--k);color:#fff}.bk{background:none;border:0;padding:0;min-height:44px;font-weight:600;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 @media(max-width:560px){.typ{grid-template-columns:minmax(0,1fr)}}
+.pick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:12px 0 32px;max-width:760px}.pick button{display:flex;gap:14px;align-items:center;text-align:left;background:#fff;border:2px solid var(--k);padding:14px 16px;min-height:76px;cursor:pointer}.pick button:hover{background:#fff6d2}.pick i{width:22px;height:22px;border:2px solid var(--k);border-radius:50%;flex:none;background:#fff}.pick button:hover i,.pick button:active i{background:radial-gradient(#121212 45%,#fff 50%)}.pick b{display:block;font-size:18px}.pick small{display:block;font-size:14px;line-height:1.35;color:var(--mut)}.pick em{margin-left:auto;font-style:normal;font-weight:700}.ch .b{min-height:44px}
+@media(max-width:560px){.pick{grid-template-columns:minmax(0,1fr)}.plan span{flex:none}}
 .tot{display:flex;flex-wrap:wrap;gap:4px 18px;align-items:center;margin-bottom:10px}.tot strong{font-size:44px;line-height:1.1;font-weight:800}.tot strong span{font-size:20px}dialog .tot p{flex:1 1 220px;margin:0}.wl button{margin-left:auto;min-height:40px;border:0;background:none;text-decoration:underline;text-underline-offset:3px;font-weight:600;font-size:15px;cursor:pointer;padding:0 10px}.wl button+em{margin-left:0}
 #app.full{grid-template-columns:340px minmax(0,1fr)}.full #m{max-width:1120px}#us{background:var(--k)}#app.solo{grid-template-columns:minmax(0,1fr)}.solo #m{max-width:1120px;margin-inline:auto}.full .vid{height:clamp(210px,42vh,520px)}
 @media(max-width:820px){#app.full{grid-template-columns:minmax(0,1fr)}#us{display:none}.full .vid{height:34vh}}
@@ -130,11 +131,11 @@ const ALL=[
 ['while n > 0: print(n) never stops. What is missing?',['A second print','Reducing n in the loop','A return value','A larger n'],1]]}];
 const TY={mcq:{n:'MCQ test',l:['ap','co','ma']},code:{n:'Coding test',l:['ap','cd','db']}};
 let A,TS;const setA=()=>{A=['v1','v2',...TY[S.type].l].map(i=>ALL.find(a=>a.id===i));TS=A.filter(a=>a.q)};
-const J=['Apply now','Eligibility check','Application fee','Profile','PAT booking','Admission test','GMeet interview','Provisional offer'];
+
 const by=id=>A.find(a=>a.id===id);
-const fresh=()=>({v:3,step:5,sub:0,fail:'',type:'mcq',bt:'mcq',ten:90,date:day(5),idate:null,seen:false,vid:{v1:0,v2:0},done:{},score:{}});
-let S=fresh();setA();try{const o=JSON.parse(localStorage.getItem(KEY)||'null');if(o){S={...S,...o,v:3};if(o.v!==3){S.step=o.stage==='done'?6:5;S.ten=90;S.idate=day(3)}if(S.step<5){S.step=5;S.sub=0;S.fail=''}S.date=S.date||day(5);S.bt=S.type}setA();}catch(e){}
-let U={view:'dash',open:null,test:null,win:null},timer=null,pend=null;
+const fresh=()=>({v:4,type:'mcq',date:day(5),vid:{v1:0,v2:0},done:{},score:{}});
+let S=fresh();setA();try{const o=JSON.parse(localStorage.getItem(KEY)||'null');if(o){for(const k of ['type','date','vid','done','score'])if(o[k]!=null)S[k]=o[k]}setA();}catch(e){}
+let U={view:'home',open:null,test:null,win:null},timer=null,pend=null;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const n=()=>A.filter(a=>S.done[a.id]).length,pct=()=>n()*20,left=()=>5-n();
 const next=id=>{const i=id?A.findIndex(a=>a.id===id)+1:0;return [...A.slice(i),...A.slice(0,i)].find(a=>!S.done[a.id])};
@@ -146,49 +147,27 @@ const fmt=t=>new Date(t).toLocaleDateString('en-IN',{weekday:'short',day:'numeri
 const count=()=>{const a=new Date(S.date),b=new Date();a.setHours(0,0,0,0);b.setHours(0,0,0,0);const d=Math.round((a-b)/864e5);return d<=0?'PAT is today':d===1?'PAT is tomorrow':'PAT in '+d+' days'};
 const I={tick:'<svg viewBox="0 0 24 24" fill="none" stroke="#ffc914" stroke-width="2.5" aria-label="Completed"><path d="M3 3h18v18H3zM7 12l4 4 6-8"/></svg>',lock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-label="Locked"><path d="M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4"/></svg>',star:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 1l2.6 8.4L23 12l-8.4 2.6L12 23l-2.6-8.4L1 12l8.4-2.6z"/></svg>',dot:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 4l10 8-10 8z"/></svg>'};
 const mark=a=>S.done[a.id]?'<svg class="ic" viewBox="0 0 24 24" aria-label="Completed"><path fill="#14713d" d="M0 0h24v24H0z"/><path fill="none" stroke="#fff" stroke-width="2.5" d="M6 12l4 4 8-9"/></svg>':a.q?'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 2h16v20H4zM8 8h8M8 12h8M8 16h5"/></svg>':'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 4h20v16H2zM10 8.500l6 3.500-6 3.500z"/></svg>';
-// Five stars light up on the way to the pole star
-const sky=()=>{const P=[[50,245],[130,190],[205,215],[290,150],[365,165]],E=[455,70],k=n(),all=[...P,E];
-const st=(x,y,r,f)=>`<path transform="translate(${x} ${y}) scale(${r})" fill="${f}" d="M0-10 2-2 10 0 2 2 0 10-2 2-10 0-2-2z"/>`;
-let o='';for(let i=0;i<34;i++)o+=`<circle cx="${(i*137)%520}" cy="${(i*89)%300}" r="${i%3?1:1.800}" fill="#77776f"/>`;
-for(let i=0;i<5;i++)o+=`<path d="M${all[i]}L${all[i+1]}" stroke="${i<k-1||k===5?'#ffc914':'#5a5a52'}" stroke-width="2" ${i<k-1||k===5?'':'stroke-dasharray="4 6"'}/>`;
-P.forEach((p,i)=>{o+=st(...p,i<k?2.4:1.6,i<k?'#ffc914':'#85857c')});
-if(k>=4)o+=`<circle cx="${E[0]}" cy="${E[1]}" r="48" fill="#ffc914" opacity=".18"/>`;
-return `<svg viewBox="0 0 520 300" role="img" aria-label="${k} of 5 stars lit on the path to the pole star">${o}${st(...E,5,k>=4?'#ffc914':'#fff')}</svg>`};
-const startLabel=()=>pct()===0&&!S.vid.v1?'Prepare for PAT':pct()===100?'Review your preparation':'Continue: '+nm(next());
 
-const sim=(t,b)=>`<div class="sim"><p>Prototype only: ${t}</p><div class="row">${b.map(x=>`<button class="b" data-a="${x[1]}" data-v="${x[2]||''}">${x[0]}</button>`).join('')}</div></div>`;
-const head=(h,l)=>`<h1 tabindex="-1">${h}</h1><p class="lead">${l}</p>`;
-const trk=(l,at)=>`<ol class="trk">${l.map((x,i)=>`<li class="${i<at?'d':i===at?'n':''}"><i></i><div><b>${x[0]}</b><span class="mut">${x[1]}</span></div></li>`).join('')}</ol>`;
-const failed=(h)=>head(h,'Your admissions team will contact you about what you can do next.');
-const JV=[
-()=>{if(S.fail==='test')return failed('You didn’t clear the admission test this time');const p=pct();
-const t=p===100?'All five steps are complete. Revisit any test to sharpen your score.':p===80?'One step left. Finish it to complete your preparation.':p?`${steps(n())} done, ${left()} to go. Pick up right where you stopped.`:'Two short videos and three practice tests. Start with a 7-minute video.';
-return `<section class="hero"><div><h1 tabindex="-1">${p>=80?'You’re ready for PAT':'Prepare for your exam'}</h1><p><strong>${count()}${left()?', '+steps(left())+' left':''}.</strong> ${t}</p><button class="b p" data-a="${S.seen&&next()?'open':'prep'}" data-v="${next()?.id||''}">${startLabel()}</button></div>${sky()}</section>
-<div class="two"><section class="card"><h2>Your admission test is booked</h2><p class="mut"><b>${TY[S.bt].n}</b><br>${fmt(S.date)}, 10:00 am<br>${subj(S.bt).join(', ')}</p><button class="b" data-a="exam">View exam details</button></section>
-<section class="card"><h2>Your practice scores</h2><div class="sc">${TS.map(a=>`<div><span>${a.n}</span><strong>${S.done[a.id]?S.score[a.id]+' / 5':'Not taken'}</strong></div>`).join('')}${TS.every(a=>S.done[a.id])?`<div><b>Total</b><strong>${total()} / ${MAX}</strong></div>`:''}</div></section></div>${sim('choose the admission test result.',[['Test passed','tpass'],['Test not passed','tfail']])}`},
-()=>S.fail==='int'?failed('You weren’t selected after the interview'):S.sub?head('Interview done. Your report is on its way','We’ll email your student report 7 hours after your interview.')+trk([['Interview completed','On Google Meet'],['Evaluation review','Your interviewer’s evaluation is being discussed.'],['Student report','Sent to your email after 7 hours.']],1)+sim('choose the interview result.',[['Selected','ipass'],['Not selected','ifail']]):
-head('You passed the admission test','Next is your interview on Google Meet.')+`<section class="card"><h2>Google Meet interview</h2><p class="mut" style="margin-top:8px">${fmt(S.idate)}, 10:00 am (sample slot)<br>We’ll email your meeting link before the interview.</p></section>`+sim('move past the interview.',[['Interview finished','idone']]),
-()=>{const l=[['Counselling','Your counsellor walks you through the programme and answers your questions.'],['Scholarship','Between ₹1 lakh and ₹5 lakh, decided by your counsellor from your class 10, class 12 and JEE Main marks.'],['Payment','Pay your fee to confirm your place.'],['Provisional offer letter','Released once your counsellor completes your record.']],k=S.sub;
-return head(k>3?'Your provisional offer letter is released':'You’re selected. Let’s complete your offer',k>3?'Congratulations, and welcome to Polaris.':'Four steps to your provisional offer letter.')+trk(l,k)+(k>3?'':sim(['the counsellor completes counselling.','the counsellor decides the scholarship.','the student pays.','the counsellor fills the field in the CRM.'][k],[[['Counselling done','Scholarship decided','Payment received','Release the letter'][k],'onext']]))}];
-const bar=()=>`<button class="bk" data-a="dash">Back to dashboard</button><div class="ch"><label for="typ">Choose your test</label><select id="typ">${Object.keys(TY).map(k=>`<option value="${k}" ${S.type===k?'selected':''}>${TY[k].n}</option>`).join('')}</select><span class="mut">${subj(S.type).join(', ')}</span></div>`;
+
+const prog=t=>['v1','v2',...TY[t].l].filter(i=>S.done[i]).length*20;
+const bar=()=>`<div class="ch"><b>${TY[S.type].n}</b><span class="mut">${subj(S.type).join(', ')}</span><button class="b" data-a="dash">Change test</button></div>`;
 const V={
-dash(){return JV[S.step-5]()},
-welcome(){return `${bar()}<section class="hero"><div><h1 tabindex="-1">Welcome! Your path to PAT starts here</h1><p>Five short steps, about 31 minutes in all. Each one adds 20%, and you can stop and return any time.</p><button class="b p" data-a="begin">Start Video 1</button></div>${sky()}</section><h2>Your plan</h2><ol class="plan">${A.map(a=>`<li>${mark(a)}<b>${a.t}</b><span>${a.m.replace('5 questions, about ','')}</span></li>`).join('')}</ol>`},
+home(){return `<h1 tabindex="-1">Prepare for PAT</h1><p class="lead">Two short videos and three practice tests, about 31 minutes in all.</p><h2>Choose your test to start</h2><div class="pick">${Object.keys(TY).map(k=>{const p=prog(k);return `<button data-a="pick" data-v="${k}"><i></i><span><b>${TY[k].n}</b><small>${subj(k).join(', ')}</small></span>${p?`<em>${p}%</em>`:''}</button>`}).join('')}</div>
+<h2>Your test</h2><ol class="plan">${[['v1','Video 1: Know your PAT','7 min'],['v2','Video 2: Solve with confidence','9 min'],['ap','Cognitive Aptitude practice test','5 min']].map(x=>`<li>${mark(by(x[0]))}<b>${x[1]}</b><span>${x[2]}</span></li>`).join('')}<li>${mark({id:'',q:1})}<b>Two more practice tests for your chosen test</b><span>10 min</span></li></ol>`},
 prep(){const p=pct();
-return `${bar()}<h1 tabindex="-1">${p===100?'You did it. Every step is complete':p>=80?'You’re ready for PAT':'Prepare for PAT'}</h1><p class="mut" style="margin-top:8px">${S.step===5?count()+(left()?', '+steps(left())+' left. ':'. '):''}${p===100?'Retake any test to improve your score.':'Everything is on this screen. Finish a step and the next one opens.'}</p>
-<div style="margin:18px 0 20px">${A.map(acc).join('')}</div>${U.watch?'':usps('in')}`},
-flow(){const at=U.from==='dash'?'j'+S.step:U.from,L=[['j5','PAT preparation dashboard','Starting point. PAT is already booked.'],['prep','Prepare for PAT','Two videos and three practice tests that match the chosen test type. No menu: USPs show on the left.'],['res','Preparation complete','Final window at 100% with marks out of 15 and the next admission steps.'],['at','Admission test','MCQ: Cognitive Aptitude, Reasoning and Logic, Mathematics. Coding: Cognitive Aptitude, Coding, Debugging.'],['j6','GMeet interview','Only if the test is passed. The student report is emailed after 7 hours.'],['j7','Provisional offer','Only if selected. Counselling, scholarship, payment, then the letter.']];
-return `<h1 tabindex="-1">Flow chart</h1><p class="row" style="margin-top:14px"><a class="b" href="pat-flow-chart.pdf" download>Download PDF</a><a class="b" href="pat-flow-chart.png" download>Download image</a></p><div class="fc" tabindex="0" role="region" aria-label="Flow chart, scroll sideways on small screens"><img src="flow-chart.png" width="1920" height="2460" alt="Flow chart. Dashboard, then welcome on the first visit, then choose MCQ or Coding. Two videos and three tests take preparation from 20% to 100%, then a final window with marks out of 15. The admission test leads to the GMeet interview if passed, then counselling, scholarship, payment and the provisional offer letter if selected."></div><h2>Open any screen</h2><p class="mut" style="margin-top:8px">Select a box to see that screen in the prototype.</p><ol class="fl">${L.map(l=>`<li class="${l[0]===at||at==='welcome'&&l[0]==='prep'?'at':''}"><button data-a="jump" data-v="${l[0]}"><b>${l[1]}</b><span class="mut">${l[2]}</span></button></li>`).join('')}</ol>
-<h2>What the team does behind the scenes</h2><table><thead><tr><th>Step</th><th>Team action</th></tr></thead><tbody><tr><td>GMeet interview</td><td>The interviewer enters the evaluation and it is discussed. The student report is emailed after 7 hours.</td></tr><tr><td>Scholarship</td><td>The counsellor decides an amount from ₹1 lakh to ₹5 lakh, based on class 10, class 12 and JEE Main marks.</td></tr><tr><td>Offer letter</td><td>After payment, the counsellor fills the field in Marito, which releases the provisional offer letter.</td></tr></tbody></table>
-<h2>Rules for development</h2><ul class="rules"><li>The flow starts after PAT booking. “Prepare for PAT” is visible until the admission test is completed, then hidden.</li><li>The admission menu is hidden on every preparation screen. USPs show on the left, or below the content on phones.</li><li>The student chooses MCQ or Coding practice from a dropdown on the preparation screens. The dashboard shows the same choice.</li><li>Cognitive Aptitude and both videos count for either test type.</li><li>Each of the five steps adds 20%. A video counts at 90% watched. A test counts on submission, and a retake keeps the best score.</li><li>“You’re ready for PAT” shows from 80%.</li><li>Leaving a practice test midway shows a warning, then clears its answers.</li></ul>`}};
+return `${bar()}<h1 tabindex="-1">${p===100?'You did it. Every step is complete':p>=80?'You’re ready for PAT':'Prepare for PAT'}</h1><p class="mut" style="margin-top:8px">${count()+(left()?', '+steps(left())+' left. ':'. ')}${p===100?'Retake any test to improve your score.':'Everything is on this screen. Finish a step and the next one opens.'}</p>
+<div style="margin:18px 0 20px">${A.map(acc).join('')}</div>${p===100?'<button class="b p" data-a="result">View final result</button>':''}${U.watch?'':usps('in')}`},
+flow(){const at=U.from==='prep'?'p-'+S.type:'home',L=[['home','Prepare for PAT','Left menu is visible. Two selection boxes: MCQ test and Coding test.'],['p-mcq','MCQ preparation','Two videos, then Cognitive Aptitude, Reasoning and Logic, Mathematics.'],['p-code','Coding preparation','Two videos, then Cognitive Aptitude, Coding, Debugging.'],['res','Final result','100%, total marks out of 15 and marks for each test.']];
+return `<h1 tabindex="-1">Flow chart</h1><p class="row" style="margin-top:14px"><a class="b" href="pat-flow-chart.pdf" download>Download PDF</a><a class="b" href="pat-flow-chart.png" download>Download image</a></p><div class="fc" tabindex="0" role="region" aria-label="Flow chart, scroll sideways on small screens"><img src="flow-chart.png" width="1920" height="2280" alt="Flow chart. Prepare for PAT, then choose MCQ or Coding. Each path has two videos and three tests, adding 20% each. At 100% the final result shows total marks out of 15. The student can retake a test or finish, ready for PAT."></div><h2>Open any screen</h2><p class="mut" style="margin-top:8px">Select a box to see that screen in the prototype.</p><ol class="fl">${L.map(l=>`<li class="${l[0]===at||false?'at':''}"><button data-a="jump" data-v="${l[0]}"><b>${l[1]}</b><span class="mut">${l[2]}</span></button></li>`).join('')}</ol>
+<h2>Rules for development</h2><ul class="rules"><li>The flow starts at “Prepare for PAT” with two selection boxes, MCQ and Coding, and ends at the final result.</li><li>The left menu shows only on the selection screen. Once a test is selected, the menu disappears and the USP cards take its place, or show below the content on phones.</li><li>“Change test” returns to the two boxes. Progress on each test is kept.</li><li>Cognitive Aptitude and both videos count for either test type.</li><li>Each of the five steps adds 20%. A video counts at 90% watched. A test counts on submission, and a retake keeps the best score.</li><li>“You’re ready for PAT” shows from 80%.</li><li>Leaving a practice test midway shows a warning, then clears its answers.</li></ul>`}};
 const win=()=>{const w=U.win,a=by(w.id),p=pct(),nx=next(a.id);let c='';for(let i=0;i<22;i++)c+=`<u style="left:${(i*37)%100}%;animation-delay:${(i%7)*.12}s"></u>`;
 const t=total(),msg=t>=12?'Excellent work across all three tests.':t>=9?'Good effort. A retake could push your total higher.':'Good that you tried every test. Retake any of them to build your confidence.';
 const row=(k,t,m,b='')=>`<li class="${k}"><i></i><span>${t}</span>${b}<em>${m}</em></li>`;
-return `<div class="wt">${w.first?c:''}<strong>${p}%</strong><div><h2 id="dgt"><i class="gd"></i>All tests completed</h2><p>${p>=80?'You’re ready for PAT':'Overall preparation'}</p></div></div>
+return `<div class="wt">${w.first?c:''}<strong>${p}%</strong><div><h2 id="dgt"><i class="gd"></i>Final result</h2><p>${p>=80?'You’re ready for PAT':'Overall preparation'}</p></div></div>
 <div class="wb"><div class="tot"><strong>${t} <span>out of ${MAX}</span></strong><p><b>Your total marks.</b> ${msg}</p></div>
 <ol class="wl">${A.map(x=>row(S.done[x.id]?'d':nx&&x.id===nx.id?'n':'',nm(x),S.done[x.id]?(x.q?S.score[x.id]+' / 5':'Completed'):nx&&x.id===nx.id?'Up next':'To do',x.q&&S.score[x.id]<5?`<button data-a="start" data-v="${x.id}" aria-label="Retake ${nm(x)}">Retake</button>`:'')).join('')}</ol>
-<h3>Your next admission steps</h3><ol class="wl">${row(nx?'':'n','Admission test (PAT)',S.step===5?fmt(S.date)+', 10:00 am':'Date not booked')}${row('','GMeet interview','If you pass')}${row('','Provisional offer','If selected')}</ol>
-<div class="row">${S.step===5?'<button class="b p" data-a="exam">View exam details</button>':'<button class="b p" data-a="dash">Go to dashboard</button>'}<button class="b" data-a="shut">Close</button></div></div>`};
+<h3>Your next admission steps</h3><ol class="wl">${row(nx?'':'n','Admission test (PAT)',fmt(S.date)+', 10:00 am')}${row('','GMeet interview','If you pass')}${row('','Provisional offer','If selected')}</ol>
+<div class="row"><button class="b p" data-a="shut">Done</button></div></div>`};
 const acc=a=>{const o=U.open===a.id,d=S.done[a.id],v=S.vid[a.id],w=U.win&&U.win.id===a.id;
 return `<section class="acc ${o?'open':''}" id="s-${a.id}"><div class="hr"><button class="tg" data-a="open" data-v="${a.id}" aria-expanded="${o||!!w}">${mark(a)}<h2>${a.t}<small>${a.m}</small></h2><em class="${d?'ok':''}">${d?(a.q?S.score[a.id]+' / 5':'Done'):v>0?Math.round(v)+'% watched':'+20%'}</em></button>${d&&!o&&!(w&&a.q)?`<button class="b re" data-a="${a.q?'start':'rewatch'}" data-v="${a.id}">${a.q?'Retake '+a.s.toLowerCase()+' test':'Rewatch '+a.s.toLowerCase()}</button>`:''}</div>${o||w?`<div class="bd">${a.q?test(a):o?video(a):`<p role="status"><b>${a.s} completed.</b> ${a.w}</p>`}</div>`:''}</section>${U.watch===a.id?usps('in'):''}`};
 const say=(a,sc)=>!a.q?a.w:sc>=4?'Excellent work. '+a.w:sc===3?'Good effort. A retake could push this higher.':'Good that you tried it. Retake it to build your confidence.';
@@ -206,15 +185,12 @@ return `<div class="mk res" role="status"><div class="big"><strong>${sc}<span> /
 const k=T.ans.filter(x=>x!=null).length;return a.q.map((q,j)=>`<fieldset><legend>${j+1}. ${q[0]}</legend><div class="ops">${q[1].map((x,i)=>`<label class="op"><input type="radio" name="op${j}" id="op${j}-${i}" value="${i}" ${T.ans[j]===i?'checked':''}>${x}</label>`).join('')}</div></fieldset>`).join('')+`<div class="row"><button class="b p" id="nq" data-a="submit" ${k<5?'disabled':''}>Submit test</button><span class="mut" id="an" role="status">${k} of 5 answered</span></div>`};
 
 function draw(focus){
-const pr=U.view==='prep'||U.view==='welcome',solo=U.view==='flow',k=S.step,p=pct();
-$('#sb').hidden=pr||solo;$('#us').hidden=!pr;$('#us').innerHTML=pr?usps():'';$('#app').className=pr?'full':solo?'solo':'';
-$('#pb').hidden=!(pr||U.view==='dash'&&k===5&&!S.fail);$('#pb').innerHTML=`<strong>${p}%<small>${p===100?'All done':p>=80?'Ready for PAT':p?'Keep going':'Let’s begin'}</small></strong><div class="segs" role="img" aria-label="Overall preparation ${p}% complete">${A.map(a=>`<div class="${S.done[a.id]?'on':''}"><i></i>${a.s}</div>`).join('')}</div>`;
-const sub=i=>i===7&&k===7&&S.sub>3?'Letter released':i<k?i===4?fmt(S.date||day(5)):'Completed':i===k?S.fail?'Not cleared':i===5?fmt(S.date):'In progress':'';
-const li=J.map((t,i)=>[i<k||k===7&&i===7&&S.sub>3?'':i===k?i===5&&!S.fail?'':'cur':'lock',i<k||k===7&&i===7&&S.sub>3?I.tick:i===k?I.dot:I.lock,t,sub(i),'']);
-if(k<6&&!S.fail)li.splice(5,0,['',I.star,'Prepare for PAT',p?p+'% complete':'Start here','prep']);
-$('#sb').innerHTML='<p>Your admission</p><ol>'+li.slice(1).map(([c,i,t,s,a])=>{const g=a?`button data-a="${a}"`:'div';return `<li class="${c}"${c==='cur'?' aria-current="step"':''}><${g}>${i}<span>${t}${s?`<small>${s}</small>`:''}</span></${g.split(' ')[0]}></li>`}).join('')+'</ol>';
-{const c=$('#sb .cur');if(c)$('#sb').scrollLeft=c.offsetLeft-60}
-$('#m').innerHTML=V[U.view]();$('#stg').value=k;$('#jmp').value=n();{const f=U.view==='flow';for(const [i,o] of [['#fm',f],['#pm',!f]])o?$(i).setAttribute('aria-current','page'):$(i).removeAttribute('aria-current');document.querySelectorAll('#tc label,#rs,#tl').forEach(e=>e.hidden=f);try{if(f!==(location.hash==='#flow-chart'))history.replaceState(null,'',f?'#flow-chart':location.pathname+location.search)}catch(e){}}save();
+const solo=U.view==='flow',pr=U.view==='prep',p=pct(),mx=Math.max(prog('mcq'),prog('code'));
+$('#sb').hidden=pr||solo;$('#sb').innerHTML='<p>Your admission</p><ol>'+[['',I.tick,'Eligibility check','Completed'],['',I.tick,'Application fee','Completed'],['',I.tick,'Profile','Completed'],['',I.tick,'PAT booking',fmt(S.date)],['cur',I.star,'Prepare for PAT',mx?mx+'% complete':'Start here'],['lock',I.lock,'Admission test',''],['lock',I.lock,'GMeet interview',''],['lock',I.lock,'Provisional offer','']].map(x=>`<li class="${x[0]}"${x[0]==='cur'?' aria-current="step"':''}><div>${x[1]}<span>${x[2]}${x[3]?`<small>${x[3]}</small>`:''}</span></div></li>`).join('')+'</ol>';
+{const c=$('#sb .cur');if(!$('#sb').hidden)$('#sb').scrollLeft=c.offsetLeft-60}
+$('#us').hidden=!pr;$('#us').innerHTML=pr?usps():'';$('#app').className=pr?'full':solo?'solo':'';
+$('#pb').hidden=U.view!=='prep';$('#pb').innerHTML=`<strong>${p}%<small>${p===100?'All done':p>=80?'Ready for PAT':p?'Keep going':'Let’s begin'}</small></strong><div class="segs" role="img" aria-label="Overall preparation ${p}% complete">${A.map(a=>`<div class="${S.done[a.id]?'on':''}"><i></i>${a.s}</div>`).join('')}</div>`;
+$('#m').innerHTML=V[U.view]();$('#jmp').value=n();{const f=U.view==='flow';for(const [i,o] of [['#fm',f],['#pm',!f]])o?$(i).setAttribute('aria-current','page'):$(i).removeAttribute('aria-current');document.querySelectorAll('#tc label,#rs,#tl').forEach(e=>e.hidden=f);try{if(f!==(location.hash==='#flow-chart'))history.replaceState(null,'',f?'#flow-chart':location.pathname+location.search)}catch(e){}}save();
 if(focus){const h=$('#m h1');h.focus({preventScroll:true});scrollTo(0,0)}}
 const stop=()=>{clearInterval(timer);timer=null};
 function go(v){stop();U.watch=null;U.test=null;U.win=null;U.view=v;draw(true)}
@@ -229,37 +205,30 @@ const shut=()=>$('#dg').open&&$('#dg').close();
 function guard(fn){if(U.test&&U.test.ans.some(x=>x!=null)){pend=fn;dlg('<h2 id="dgt">Leave this test?</h2><p>Your answers so far won’t be saved. You can start the test again any time.</p><div class="row"><button class="b p" data-a="shut">Keep going</button><button class="b" data-a="leave">Leave test</button></div>')}else fn()}
 const show=id=>{const e=$('#s-'+id);if(e)scrollTo({top:e.getBoundingClientRect().top+scrollY-$('#pb').offsetHeight-12,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})};
 const openStep=id=>{shut();stop();U.watch=null;const same=U.view==='prep'&&(U.open===id||U.win&&U.win.id===id);U.test=null;U.win=null;U.open=same?null:id;U.view='prep';draw();$('#s-'+id+' .tg').focus({preventScroll:true});if(!same)show(id)};
-const toPrep=()=>{U.open=next()?.id||null;shut();if(!S.seen){go('welcome');return}go('prep')};
 const D={
-dash:()=>guard(()=>{shut();go('dash')}),prep:()=>guard(toPrep),
-begin(){S.seen=true;scrollTo(0,0);U.view='welcome';openStep('v1')},
+dash:()=>guard(()=>{shut();go('home')}),
+pick(v){setType(v);U.open=next()?.id||null;go('prep')},
+result(){U.win={id:A[4].id,sc:S.score[A[4].id],first:false};dlg(win(),'w')},
 flow:()=>guard(()=>{if(U.view!=='flow'){U.from=U.view;go('flow')}}),
-proto(){if(U.view==='flow')go(U.from||'dash')},
-jump(v){if(v==='at'){setStep(5);return go('dash')}if(v[0]==='j'){setStep(+v[1]);return go('dash')}if(S.step>5||S.fail)setStep(5);S.seen=true;
-if(v==='res'){fill(5);U.open=null;go('prep');U.win={id:A[4].id,sc:4,first:true};draw(true);return dlg(win(),'w')}toPrep()},
+proto(){if(U.view==='flow')go(U.from||'home')},
+jump(v){if(v==='home')return go('home');if(v==='res'){if(pct()<100)fill(5);U.open=null;go('prep');return D.result()}D.pick(v.slice(2))},
 open:v=>guard(()=>openStep(v)),play:v=>play(v),
 rewatch:v=>guard(()=>{shut();stop();U.test=null;U.win=null;U.open=v;draw();show(v);play(v)}),
 start(v){shut();stop();U.watch=null;U.open=v;U.view='prep';U.win=null;U.test={id:v,ans:[null,null,null,null,null]};draw();$('#op0-0').focus({preventScroll:true});show(v)},
 submit(){const T=U.test,a=by(T.id);finish(a.id,a.q.filter((q,i)=>q[2]===T.ans[i]).length)},
-exam(){dlg(`<h2 id="dgt">Your ${TY[S.bt].n}</h2><p><strong>${fmt(S.date)}, 10:00 am</strong><br>Three sections: ${subj(S.bt).join(', ')}.</p><button class="b p" data-a="shut">Close</button>`)},
-tpass(){to(6)},tfail(){S.fail='test';go('dash')},idone(){S.sub=1;draw(true)},ipass(){to(7)},ifail(){S.fail='int';draw(true)},onext(){S.sub++;draw(true)},
 shut(){pend=null;shut()},leave(){const f=pend;pend=null;shut();U.test=null;f&&f()},
-reset(){stop();S=fresh();setA();U={view:'dash',open:null,test:null,win:null};draw(true)}};
-function setStep(k){S.step=k;S.sub=0;S.fail='';if(k>4&&!S.date)S.date=day(5);if(k>5)S.idate=S.date+3*864e5}
-function to(k){setStep(k);go('dash')}
-function setType(v){S.type=S.bt=v;setA()}
-function fill(k){S.done={};S.score={};S.vid={v1:0,v2:0};A.slice(0,k).forEach(a=>{S.done[a.id]=1;if(a.q)S.score[a.id]=4;else S.vid[a.id]=90});if(k)S.seen=true}
+reset(){stop();S=fresh();setA();U={view:'home',open:null,test:null,win:null};draw(true)}};
+function setType(v){S.type=v;setA()}
+function fill(k){S.done={};S.score={};S.vid={v1:0,v2:0};A.slice(0,k).forEach(a=>{S.done[a.id]=1;if(a.q)S.score[a.id]=4;else S.vid[a.id]=90});}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b)D[b.dataset.a](b.dataset.v)});
 document.addEventListener('change',e=>{const t=e.target;
 if(/^op\d$/.test(t.name)){U.test.ans[+t.name[2]]=+t.value;const k=U.test.ans.filter(x=>x!=null).length;$('#nq').disabled=k<5;$('#an').textContent=k+' of 5 answered'}
-if(t.id==='stg'){setStep(+t.value);if(U.view==='flow')draw();else go('dash')}
-if(t.id==='typ'){const v=t.value;t.value=S.type;guard(()=>{setType(v);U.open=next()?.id||null;go(U.view);$('#typ').focus({preventScroll:true})})}
-if(t.id==='jmp'){fill(+t.value);if(!+t.value)S.seen=false;U.open=next()?.id||null;go(U.view==='flow'?'flow':U.view==='welcome'&&+t.value?'prep':U.view)}});
+if(t.id==='jmp'){fill(+t.value);U.open=next()?.id||null;go('prep')}});
 $('#dg').addEventListener('cancel',()=>pend=null);
 addEventListener('pagehide',save);
 const route=()=>{const f=location.hash==='#flow-chart';if(f&&U.view!=='flow')D.flow();else if(!f&&U.view==='flow')D.proto()};
 addEventListener('hashchange',route);
-if(location.hash==='#flow-chart'){U.from='dash';U.view='flow'}
+if(location.hash==='#flow-chart'){U.from='home';U.view='flow'}
 draw();
 }
 </script></body></html>
